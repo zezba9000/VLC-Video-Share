@@ -13,6 +13,7 @@ using System.Text;
 using System.Threading;
 using System.Security.Cryptography;
 using System.Timers;
+using System.Text.RegularExpressions;
 
 namespace VLCVideoShare
 {
@@ -41,7 +42,7 @@ namespace VLCVideoShare
 
         static void Main(string[] args)
         {
-			Console.WriteLine("Version: v1.0.1");
+			Console.WriteLine("Version: v1.0.2");
 
 			// get paths
 			sharePaths = new List<string>();
@@ -452,7 +453,8 @@ namespace VLCVideoShare
 								response.ContentLength64 = (end - start) + 1;
 								response.AddHeader("Content-Range", $"bytes {start}-{end}/{totalLength}");
 								response.AddHeader("Accept-Ranges", "bytes");
-								string filename = Path.GetFileName(requestQuePath);
+								string filename = Path.GetFileName(requestQuePath).Replace('’', '\'');
+								filename = Regex.Replace(filename, @"[^\x20-\x7E]", "_");
 								response.AddHeader("Content-Disposition", $"attachment; filename=\"{filename}\"");
 
 								// Copy the file stream to the response output stream
